@@ -941,6 +941,7 @@ body.ovon.bar #pjt-last{bottom:196px}
 .pjt-start .row>span{font:600 15px "Barlow Condensed",sans-serif;color:#a2a29d}
 .pjt-brief{margin-top:10px;padding:10px 12px;border-left:3px solid #d7262e;background:#111113}
 .pjt-brief b{font:700 18px "Barlow Condensed",sans-serif}
+.pjt-fsgo{margin:20px 0 8px 10px;min-height:52px;vertical-align:top;font-size:19px}
 .pjt-msg{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:40;background:#141416;border:1px solid #444;border-left:3px solid #d7262e;padding:8px 14px;border-radius:3px;font:600 15px "Barlow Condensed",sans-serif;color:#f2f2f0;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw}
 .pjt-sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.82);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:4vh 12px}
 .pjt-sheet.open{display:flex}.pjt-sheet>div{background:#0e0e0f;border:1px solid #2c2c2f;border-radius:6px;width:min(980px,100%);padding:0 18px 26px}
@@ -996,6 +997,46 @@ const UI = {
     return true;
   },
 };
+
+
+/* ------------------------------- Full screen ------------------------------- */
+// True full screen where the page is allowed it; inside a frame that blocks it (an embed on a
+// class website), the button opens the same page in its own tab instead.
+const FS = {
+  el() { return document.fullscreenElement || document.webkitFullscreenElement || null; },
+  enabled() { return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled); },
+  embedded() { try { return window.self !== window.top; } catch (e) { return true; } },
+  label() { return this.el() ? '⤡ Exit full screen' : '⛶ Full screen'; },
+  toggle() {
+    try {
+      if (this.el()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+      if (this.enabled()) {
+        const d = document.documentElement, req = d.requestFullscreen || d.webkitRequestFullscreen;
+        const r = req.call(d);
+        if (r && typeof r.catch === 'function') r.catch(() => this.newTab());
+        return;
+      }
+    } catch (e) { /* fall through to a new tab */ }
+    this.newTab();
+  },
+  newTab() {
+    if (!this.embedded()) { UI.msg('This browser can’t go full screen here. Try F11 (Windows, Chromebook: the full-screen key) or Control-Command-F (Mac).', 5000); return; }
+    const a = document.createElement('a');
+    a.href = location.href.split('#')[0]; a.target = '_blank'; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    UI.msg('Opened in its own tab. Press Full screen there. If no tab opened, use the full-screen button on your class site.', 5500);
+  },
+  sync() { document.querySelectorAll('[data-pjt-fs]').forEach(b => { b.firstChild ? (b.firstChild.nodeValue = this.label() + (b.dataset.pjtFs === 'kbd' ? ' ' : '')) : (b.textContent = this.label()); }); },
+  init() {
+    if (this._on) return; this._on = true;
+    document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-pjt-fs]'); if (b) { e.preventDefault(); e.stopPropagation(); this.toggle(); } }, true);
+    document.addEventListener('mousedown', e => { if (e.target.closest && e.target.closest('[data-pjt-fs]')) e.stopPropagation(); }, true);
+    document.addEventListener('fullscreenchange', () => this.sync());
+    document.addEventListener('webkitfullscreenchange', () => this.sync());
+  },
+  button(cls, extra) { return `<button type="button" class="${cls || ''}" data-pjt-fs="${extra || ''}" aria-label="Full screen">${this.label()}</button>`; },
+};
+PJT.fullscreen = FS;
 
 /* --------------------------------- Gallery -------------------------------- */
 const Gallery = {
@@ -1417,6 +1458,9 @@ const StartPanel = {
     });
     this.el.addEventListener('input', e => { if (e.target.dataset.name) Settings.setStudent({ name: e.target.value }); });
     go.addEventListener('click', () => Trainer.begin(this.choice));
+    FS.init();
+    const fsb = U.h(FS.button('pjt-btn pjt-fsgo'));
+    go.insertAdjacentElement('afterend', fsb);
     this.render();
   },
   setResumable(list) {
@@ -1497,6 +1541,14 @@ const Trainer = {
     UI.inject();
     Gallery.build();
     StartPanel.mount([]);
+    // Full-screen buttons in the control bar and the side buttons.
+    FS.init();
+    try {
+      const bar = document.getElementById('ctlbar'), q = bar && bar.querySelector('button[data-k="KeyQ"]');
+      if (bar && !bar.querySelector('[data-pjt-fs]')) { const b = U.h(FS.button('', 'bar')); if (q) bar.insertBefore(b, q); else bar.appendChild(b); }
+      const quick = document.querySelector('.quick');
+      if (quick && !quick.querySelector('[data-pjt-fs]')) quick.appendChild(U.h(FS.button('', 'quick')));
+    } catch (e) { /* trainer without the shared overlay */ }
     DB.open().then(async () => {
       const [ph, ss] = await Promise.all([DB.all('photos', 'trainer', this.id), DB.all('sessions', 'trainer', this.id)]);
       const fresh = this.photos.filter(p => !ph.some(q => q.id === p.id));
@@ -1728,9 +1780,10 @@ const Hub = {
     const resum = sessions.filter(s => s.mode === 'assignment' && !s.submitted && !s.abandoned && (s.frames || s.elapsed > 30));
     const nav = U.h(`<div class="pjt pjt-bar" id="pjt-nav" style="margin:0 0 14px">
 <button class="pjt-btn ${resum.length ? 'pri' : ''}" data-sheet="continue">Continue assignment${resum.length ? ` (${resum.length})` : ''}</button>
-<button class="pjt-btn" data-sheet="skills">Skill progress</button><button class="pjt-btn" data-sheet="instructor">Instructor</button><button class="pjt-btn" data-sheet="data">Your data</button>
+${FS.button('pjt-btn')}<button class="pjt-btn" data-sheet="skills">Skill progress</button><button class="pjt-btn" data-sheet="instructor">Instructor</button><button class="pjt-btn" data-sheet="data">Your data</button>
 <span class="pjt-note">${photos.length} frames saved in this browser${DB.ok ? '' : ' · storage unavailable here: nothing will be kept'}.</span></div>`);
     header.appendChild(nav);
+    FS.init();
     nav.addEventListener('click', e => { const b = e.target.closest('[data-sheet]'); if (b) this.open(b.dataset.sheet); });
     // Card badges: frames, assignments, best result.
     for (const a of document.querySelectorAll('a.card')) {
