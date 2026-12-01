@@ -1,0 +1,39 @@
+PHOTOJOURNALISM FIELD TRAINER: PUT IT ON YOUR GOOGLE SITE
+
+These files are a complete website. Google Sites can't hold them, so you
+host them for free (GitHub Pages below), then embed that address.
+
+1. HOST THE FILES (one time, about 10 minutes, on a computer)
+   a. Unzip this folder.
+   b. Make a free account at github.com. Click + (top right) > New repository.
+      Name it  field-trainer , set it to Public, click Create repository.
+   c. Click "uploading an existing file". Drag in EVERYTHING from the unzipped
+      folder (index.html, the shared folder and all 25 trainer folders).
+      Click Commit changes.
+   d. Settings > Pages. Under "Build and deployment": Source = Deploy from a
+      branch, Branch = main, folder = / (root). Save.
+   e. After a minute or two the page shows your address, like
+      https://YOUR-NAME.github.io/field-trainer/
+      Open it once to check the 25 trainer cards appear.
+
+2. EMBED IN YOUR GOOGLE SITE
+   a. Open your site in edit mode. Insert (right panel) > Embed.
+   b. "By URL" tab: paste your address from step 1e. Choose "Whole page".
+      Click Insert, then drag the box's corners to make it as big as the page.
+   c. Also add Insert > Button, label it "Open full screen", same address.
+      Keyboard-and-mouse games work best in their own tab.
+   d. Publish the site.
+
+3. GOOD TO KNOW
+   - Students click inside the trainer once so it gets the keyboard.
+   - If the mouse won't lock for looking around inside the embed, students
+     click and drag to look instead, or use the full-screen button.
+   - Photos, captions and progress save in each student's own browser.
+     The embedded copy and the full-screen copy keep separate photos, so
+     tell students to pick one and stick with it.
+   - Students hand in work with Photos (P) > Assignment > Export, which
+     downloads a package and a report they upload wherever you collect work.
+   - To give the class one assignment: on the main page, Instructor > set it
+     up > Show assignment code. Students paste it under Your data > Import.
+   - To update later: upload the new files to the same GitHub repository.
+     The address stays the same.
