@@ -183,7 +183,7 @@ const ROOM={outdoor:true,X0:-90,X1:90,Z0:-60,Z1:60,poles:[[-60,58],[0,59],[60,58
     g.fillStyle='#a8382a';g.fillRect(X(-24),Z(-22.6),33*ppm,1.2*pz);g.beginPath();g.ellipse(X(22),Z(20),12*ppm,9*pz,0,0,TAU);g.fill();
     g.fillStyle='#bdbdb6';g.beginPath();g.arc(X(-20),Z(18),1.07*ppm,0,TAU);g.fill();g.beginPath();g.arc(X(26),Z(-8),1.25*ppm,0,TAU);g.fill();
     g.strokeStyle='#f2f2ee';g.lineWidth=0.06*ppm;[[-20,18,Math.PI,20],[26,-8,0,70]].forEach(([x,z,a,L])=>{[-0.305,0.305].forEach(d=>{g.beginPath();g.moveTo(X(x),Z(z));g.lineTo(X(x+Math.cos(a+d)*L),Z(z+Math.sin(a+d)*L));g.stroke();});});}};
-const SCEN={start:[48,TR0-3.2,-Math.PI/2-0.15],lens1:'70200',f1:200,lens2:'2470',f2:35,wideN:4,preset0:'sat',tv:1/1250,fd:12,shut:'MECH',
+const SCEN={start:[48,TR0-3.2,2.0],lens1:'70200',f1:200,lens2:'2470',f2:35,wideN:4,preset0:'sat',tv:1/1250,fd:12,shut:'MECH',
   noFace:'No face. Shoot runners coming at you, from past the finish or on the turn, and throwers from the front side.',
   noSubj:'Fill it with an athlete.',blown:'White uniforms and the sky are blown out.',
   lensNote:'Body 1 has a 70-200 f/2.8 for the track and the jumps. Body 2 has a 24-70 for wides and reactions. The 400mm is in the bag for head-on sprint finishes.',
@@ -191,7 +191,7 @@ const SCEN={start:[48,TR0-3.2,-Math.PI/2-0.15],lens1:'70200',f1:200,lens2:'2470'
   reviewTip:'Tip: there’s always something about to happen. Check the top bar, pick the next event and get there early.'};
 SCEN.PRESETS={sat:{n:'Saturday invitational',d:'Midday sun, high and hard',hour:12.5,weather:'clear',lights:false,lq:'avg',lt:'LED'},
   aft:{n:'Weekday dual meet',d:'4:30 PM side light',hour:16.5,weather:'partly',lights:false,lq:'avg',lt:'LED'},
-  golden:{n:'Evening relays',d:'Golden hour, backlit runners',hour:17.6,weather:'clear',lights:false,lq:'avg',lt:'LED'},
+  golden:{n:'Evening relays',d:'Golden hour, backlit runners',hour:16.4,weather:'clear',lights:false,lq:'avg',lt:'LED'},
   night:{n:'Night meet under the lights',d:'Stadium lights after dark',hour:20.5,weather:'clear',lights:true,lq:'avg',lt:'MH'},
   grey:{n:'Grey April',d:'Overcast, flat light',hour:14,weather:'overcast',lights:false,lq:'avg',lt:'LED'},
   rain:{n:'Rain meet',d:'Steady rain, wet track',hour:15,weather:'rain',lights:false,lq:'avg',lt:'LED'}};
@@ -435,7 +435,7 @@ let CUR_ST={};
 function figState(){return null;}
 function measureContact(){}
 const ALL_IDS=[];
-function setWorldTime(t){const ST={};for(const A of ACTS)ST[A.id]=actState(A,t);CUR_ST=ST;
+function setWorldTime(t){t=t>0?t:0;const ST={};for(const A of ACTS)ST[A.id]=actState(A,t);CUR_ST=ST;
   for(const F of FIGS){if(!F.role)continue;const r=F.role(ST,t,F);F.root.visible=r.vis!==false;F.baseY=r.y||0;F.hair=r.hair||0;F.st=r;poseFig(F,r.x,r.z,r.h,r.a,r.ph||t*7,r.e||0,t);}
   for(const A of ACTS)A.vis&&A.vis(ST[A.id],t,ST);SCEN.world&&SCEN.world(ST,t);}
 function drawScoreboard(){SCEN.board&&SCEN.board(simTime);}
@@ -454,7 +454,7 @@ const smooth=u=>{u=clamp(u,0,1);return u*u*(3-2*u);};
 const HJ={bx:28,bz:15,bar:1.85},PV={box:8,z:-22,bar:3.8},SHOT=[-20,18],DISC=[26,-8];
 // --- venue props ---
 (function(){
-  for(let i=0;i<8;i++){addMesh(box(1.2,0.4+i*0.4,90),MAT.wood,0,0.2+i*0.2,TR0+10.5+i*1.0,{cast:true});plat(-45,45,TR0+10+i*1.0,TR0+11+i*1.0,0.4+i*0.4,'walk','bleachers');}
+  for(let i=0;i<8;i++){addMesh(box(90,0.4+i*0.4,1.2),MAT.wood,0,0.2+i*0.2,TR0+10.5+i*1.0,{cast:true});plat(-45,45,TR0+10+i*1.0,TR0+11+i*1.0,0.4+i*0.4,'walk','bleachers');}
   const stand=(x,z,w,d,h,n)=>{addMesh(box(w,h,d),MAT.alu,x,h/2,z,{cast:true});plat(x-w/2,x+w/2,z-d/2,z+d/2,h,'solid',n);};
   stand(SL/2+3,TR0-3.6,2,1.2,1.3,'finish judges’ stand');
   // HJ standards, bar, mat
@@ -1131,7 +1131,7 @@ function worldRules(){SCEN.rules&&SCEN.rules();}
 // ===== main loop =====
 let lastT=performance.now(),hudT=0,mapT=0,lightT=0;
 function frame(now){
-  const dtR=Math.min(0.05,(now-lastT)/1000);lastT=now;
+  const dtR=Math.max(0,Math.min(0.05,(now-lastT)/1000));lastT=now;
   if(started){if(!env.paused)simTime+=dtR*env.speed;ensurePlays(simTime);
     if(env.flow&&!env.paused)env.hour+=dtR*env.speed/3600;if(env.real){const d=new Date();env.hour=d.getHours()+d.getMinutes()/60;}
     lightT+=dtR;if(lightT>2){lightT=0;applyLight();}

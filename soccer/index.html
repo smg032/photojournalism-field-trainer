@@ -648,7 +648,7 @@ function figState(F,t){
   if(F.kind==='coach'){const b=ball.position.x;return[clamp(b*0.4,-14,14)+1.2*Math.sin(t*0.25+F.seed),F.team?-28.6:28.6,F.team?0:Math.PI,Math.sin(t*0.5+F.seed)>0.6?'point':'idle',0,0];}
   return null;
 }
-function setWorldTime(t){const P=pointAt(t);
+function setWorldTime(t){t=t>0?t:0;const P=pointAt(t);
   for(const id of [...ALL_IDS,'R0','R1','R2']){const tr=P.tracks[id];if(!tr)continue;const q=sampleTrack(tr,t);poseFig(BYID[id],q.x,q.z,q.h,q.a,q.ph,q.e,t);}
   const b=ballAt(P,t);ball.position.set(b.p[0],b.p[1],b.p[2]);if(b.fly)ball.rotation.set(t*9,t*4,0);
   for(const F of FIGS){const s=figState(F,t);if(s)poseFig(F,s[0],s[1],s[2],s[3],t*3+F.seed,0,t);}
@@ -1192,7 +1192,7 @@ function worldRules(){
 // ===== main loop =====
 let lastT=performance.now(),hudT=0,mapT=0,lightT=0;
 function frame(now){
-  const dtR=Math.min(0.05,(now-lastT)/1000);lastT=now;
+  const dtR=Math.max(0,Math.min(0.05,(now-lastT)/1000));lastT=now;
   if(started){if(!env.paused)simTime+=dtR*env.speed;ensurePlays(simTime);
     if(env.flow&&!env.paused)env.hour+=dtR*env.speed/3600;if(env.real){const d=new Date();env.hour=d.getHours()+d.getMinutes()/60;}
     lightT+=dtR;if(lightT>2){lightT=0;applyLight();}

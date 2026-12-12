@@ -498,7 +498,7 @@ function figState(F,t){const H=heatAt(t);
   if(F.kind==='bench'){const hot=H&&H.lanes.some(L=>L.team===F.team&&L.place===1&&t>L.tFin&&t<L.tFin+4);return[F.bx,10.6,Math.PI,hot?'celebrate':(H&&t>H.ts&&Math.sin(t*0.7+F.seed)>0.5?'clap':'sit'),0,0];}
   if(F.kind==='coach'){const live=H&&t>H.ts&&t<H.t1-14;return[F.team?PL-1.5:-PL+1.5,8.7,Math.PI,live?'point':'idle',0,0];}
   return null;}
-function setWorldTime(t){const H=heatAt(t);let si=0;
+function setWorldTime(t){t=t>0?t:0;const H=heatAt(t);let si=0;
   for(let i=0;i<8;i++)for(let f=0;f<2;f++){const F=BYID[`L${i}F${f}`],L=H&&H.lanes[i];const s=L?swimmerState(H,L,f,t):{vis:false};F.root.visible=!!s.vis;if(!s.vis){F.swim=null;continue;}
     F.baseY=s.y;poseFig(F,s.x,s.z,s.h,s.a==='celebrate'?'wincel':s.a,s.ph||0,s.e||0,t);F.swim=s;
     if(si<SPL.length&&s.y>-1.6&&s.y<-1.3&&['free','fly','breast','back'].includes(s.a)){const m=SPL[si++];const u=((s.ph||0)%TAU)/TAU;m.visible=true;m.position.set(s.x+Math.sin(s.h)*0.6,WY+0.15,s.z);m.scale.setScalar(s.a==='fly'?1.1:0.55);m.material.opacity=0.55;}}
@@ -1042,7 +1042,7 @@ function worldRules(){const H=heatAt(simTime);if(H)H.ev.forEach(e=>{if(e.t>lastE
 // ===== main loop =====
 let lastT=performance.now(),hudT=0,mapT=0,lightT=0;
 function frame(now){
-  const dtR=Math.min(0.05,(now-lastT)/1000);lastT=now;
+  const dtR=Math.max(0,Math.min(0.05,(now-lastT)/1000));lastT=now;
   if(started){if(!env.paused)simTime+=dtR*env.speed;ensurePlays(simTime);
     if(env.flow&&!env.paused)env.hour+=dtR*env.speed/3600;if(env.real){const d=new Date();env.hour=d.getHours()+d.getMinutes()/60;}
     lightT+=dtR;if(lightT>2){lightT=0;applyLight();}

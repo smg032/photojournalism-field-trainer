@@ -176,7 +176,7 @@ function cutAt(tr,t,anim,h){const s=sampleTrack(tr,t);while(tr.length>1&&tr[tr.l
 // ===== school board meeting config =====
 const ROOM={X0:-10,X1:10,Z0:-8,Z1:8,H:4.2,floor:'carpet',wall:0xd8d0bc,winN:0,winLoss:9,
   LQ:{poor:{n:'Dim boardroom',ev:5.4},avg:{n:'Typical boardroom',ev:6.3},good:{n:'Bright (TV lights for the stream)',ev:7.2},pro:{n:'Very bright',ev:8.0}}};
-const SCEN={start:[-4.6,6.6,-Math.PI*0.25+Math.PI],lens1:'70200',f1:135,lens2:'2470',f2:35,wideN:6,preset0:'night',tv:1/250,fd:5,shut:'ELEC',
+const SCEN={start:[-4.6,6.6,0.05],lens1:'70200',f1:135,lens2:'2470',f2:35,wideN:6,preset0:'night',tv:1/250,fd:5,shut:'ELEC',
   noFace:'No face. Speakers face the board: from the media area you get a three-quarter view; time your frames when they turn.',
   noSubj:'Fill it with a speaker, a board member, or the audience.',blown:'Faces under the TV lights are blown out.',
   lensNote:'Body 1 has a 70-200 f/2.8 to reach speakers and board members from the media area. Body 2 has a 24-70 for the room and the signs.',
@@ -431,7 +431,7 @@ let CUR_ST={};
 function figState(){return null;}
 function measureContact(){}
 const ALL_IDS=[];
-function setWorldTime(t){const ST={};for(const A of ACTS)ST[A.id]=actState(A,t);CUR_ST=ST;
+function setWorldTime(t){t=t>0?t:0;const ST={};for(const A of ACTS)ST[A.id]=actState(A,t);CUR_ST=ST;
   for(const F of FIGS){if(!F.role)continue;const r=F.role(ST,t,F);F.root.visible=r.vis!==false;F.baseY=r.y||0;F.hair=r.hair||0;F.st=r;poseFig(F,r.x,r.z,r.h,r.a,r.ph||t*7,r.e||0,t);}
   for(const A of ACTS)A.vis&&A.vis(ST[A.id],t,ST);SCEN.world&&SCEN.world(ST,t);}
 function drawScoreboard(){SCEN.board&&SCEN.board(simTime);}
@@ -1016,7 +1016,7 @@ function worldRules(){SCEN.rules&&SCEN.rules();}
 // ===== main loop =====
 let lastT=performance.now(),hudT=0,mapT=0,lightT=0;
 function frame(now){
-  const dtR=Math.min(0.05,(now-lastT)/1000);lastT=now;
+  const dtR=Math.max(0,Math.min(0.05,(now-lastT)/1000));lastT=now;
   if(started){if(!env.paused)simTime+=dtR*env.speed;ensurePlays(simTime);
     if(env.flow&&!env.paused)env.hour+=dtR*env.speed/3600;if(env.real){const d=new Date();env.hour=d.getHours()+d.getMinutes()/60;}
     lightT+=dtR;if(lightT>2){lightT=0;applyLight();}

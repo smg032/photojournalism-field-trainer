@@ -629,7 +629,7 @@ function figState(F,t){
   if(F.kind==='cheer'){return[F.bx,31.6,0,'cheer',0,0];}
   return null;
 }
-function setWorldTime(t){
+function setWorldTime(t){t=t>0?t:0;
   const P=playAt(t);
   for(const id of FIELD_IDS){const F=BYID[id],tr=P.tracks[id];if(!tr)continue;const q=sampleTrack(tr,t);poseFig(F,q.x,q.z,q.h,q.a,q.ph,q.e,t);}
   for(const F of FIGS){const s=figState(F,t);if(s)poseFig(F,s[0],s[1],s[2],s[3],t*3+F.seed,0,t);}
@@ -1163,7 +1163,7 @@ function worldRules(){
 // ===== main loop =====
 let lastT=performance.now(),hudT=0,mapT=0,lightT=0;
 function frame(now){
-  const dtR=Math.min(0.05,(now-lastT)/1000);lastT=now;
+  const dtR=Math.max(0,Math.min(0.05,(now-lastT)/1000));lastT=now;
   if(started){if(!env.paused)simTime+=dtR*env.speed;ensurePlays(simTime);
     if(env.flow&&!env.paused)env.hour+=dtR*env.speed/3600;if(env.real){const d=new Date();env.hour=d.getHours()+d.getMinutes()/60;}
     lightT+=dtR;if(lightT>2){lightT=0;applyLight();}

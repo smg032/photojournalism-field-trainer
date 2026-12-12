@@ -186,9 +186,9 @@ const SCEN={start:[12.4,-7.6,1.03],lens1:'70200',f1:200,lens2:'2470',f2:35,wideN
   lensNote:'Body 1 has a 70-200 f/2.8: from the press riser it frames the handshake. Body 2 has a 24-70 for the cap toss and the crowd. The 400mm in the bag reaches the stage from the end zone.',
   climbNote:'The press riser (E) beside the chairs is your designated high spot. The stands and your ladder along the sideline work too.',
   reviewTip:'Tip: names come every few seconds. Pick one moment of the walk (handshake or the turn to the camera) and repeat it.'};
-SCEN.PRESETS=VENUE==='coliseum'?{arena:{n:'Arena ceremony',d:'Indoor arena, bright LED house lights',hour:21,weather:'clear',lights:true,lq:'good',lt:'LED'},arena2:{n:'Older coliseum',d:'Metal-halide arena lights, dimmer',hour:21,weather:'clear',lights:true,lq:'avg',lt:'MH'},arena3:{n:'Arena, dim house',d:'House lights low, stage lit',hour:21,weather:'clear',lights:true,lq:'poor',lt:'LED'}}:{evening:{n:'7 PM ceremony',d:'Warm low sun across the field',hour:19.0,weather:'clear',lights:false,lq:'avg',lt:'LED'},
+SCEN.PRESETS=VENUE==='coliseum'?{arena:{n:'Arena ceremony',d:'Indoor arena, bright LED house lights',hour:21,weather:'clear',lights:true,lq:'good',lt:'LED'},arena2:{n:'Older coliseum',d:'Metal-halide arena lights, dimmer',hour:21,weather:'clear',lights:true,lq:'avg',lt:'MH'},arena3:{n:'Arena, dim house',d:'House lights low, stage lit',hour:21,weather:'clear',lights:true,lq:'poor',lt:'LED'}}:{evening:{n:'4:30 PM ceremony',d:'Warm low sun across the field',hour:16.5,weather:'clear',lights:false,lq:'avg',lt:'LED'},
   morning:{n:'Saturday morning',d:'Bright, hard 10 AM light',hour:10,weather:'clear',lights:false,lq:'avg',lt:'LED'},
-  grey:{n:'Overcast',d:'Soft, flat light',hour:18,weather:'overcast',lights:false,lq:'avg',lt:'LED'},
+  grey:{n:'Overcast',d:'Soft, flat light',hour:15,weather:'overcast',lights:false,lq:'avg',lt:'LED'},
   dusk:{n:'Running late: dusk',d:'Lights come on mid-ceremony',hour:20.6,weather:'clear',lights:true,lq:'avg',lt:'MH'}};
 if(VENUE==='coliseum')SCEN.preset0='arena';
 
@@ -425,7 +425,7 @@ let CUR_ST={};
 function figState(){return null;}
 function measureContact(){}
 const ALL_IDS=[];
-function setWorldTime(t){const ST={};for(const A of ACTS)ST[A.id]=actState(A,t);CUR_ST=ST;
+function setWorldTime(t){t=t>0?t:0;const ST={};for(const A of ACTS)ST[A.id]=actState(A,t);CUR_ST=ST;
   for(const F of FIGS){if(!F.role)continue;const r=F.role(ST,t,F);F.root.visible=r.vis!==false;F.baseY=r.y||0;F.hair=r.hair||0;F.st=r;poseFig(F,r.x,r.z,r.h,r.a,r.ph||t*7,r.e||0,t);}
   for(const A of ACTS)A.vis&&A.vis(ST[A.id],t,ST);SCEN.world&&SCEN.world(ST,t);}
 function drawScoreboard(){SCEN.board&&SCEN.board(simTime);}
@@ -1027,7 +1027,7 @@ function worldRules(){SCEN.rules&&SCEN.rules();}
 // ===== main loop =====
 let lastT=performance.now(),hudT=0,mapT=0,lightT=0;
 function frame(now){
-  const dtR=Math.min(0.05,(now-lastT)/1000);lastT=now;
+  const dtR=Math.max(0,Math.min(0.05,(now-lastT)/1000));lastT=now;
   if(started){if(!env.paused)simTime+=dtR*env.speed;ensurePlays(simTime);
     if(env.flow&&!env.paused)env.hour+=dtR*env.speed/3600;if(env.real){const d=new Date();env.hour=d.getHours()+d.getMinutes()/60;}
     lightT+=dtR;if(lightT>2){lightT=0;applyLight();}

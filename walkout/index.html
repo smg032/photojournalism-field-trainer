@@ -177,7 +177,7 @@ function cutAt(tr,t,anim,h){const s=sampleTrack(tr,t);while(tr.length>1&&tr[tr.l
 const ROOM={outdoor:true,X0:-45,X1:45,Z0:-42,Z1:32,poles:[],
   paintGround:(g,X,Z,ppm,pz)=>{g.fillStyle='#8a8a86';g.fillRect(X(-45),Z(-34),90*ppm,4*pz);g.fillStyle='#bdbab2';[[-24,-16,48,2.6],[-24,6.7,48,2.6],[-24,-16,2.6,25.3],[21.4,-16,2.6,25.3],[-1.3,-30,2.6,16]].forEach(([x,z,w,d])=>g.fillRect(X(x),Z(z),w*ppm,d*pz));
     g.fillStyle='#4a4a48';g.fillRect(X(-45),Z(14),90*ppm,18*pz);g.strokeStyle='#e8e8e0';g.lineWidth=0.1*ppm;for(let x=-42;x<42;x+=2.8){g.beginPath();g.moveTo(X(x),Z(15));g.lineTo(X(x),Z(20));g.stroke();g.beginPath();g.moveTo(X(x),Z(26));g.lineTo(X(x),Z(31));g.stroke();}}};
-const SCEN={start:[9,-4,Math.PI+0.6],lens1:'2470',f1:35,lens2:'70200',f2:100,wideN:6,preset0:'morning',tv:1/1000,fd:8,shut:'MECH',
+const SCEN={start:[9,-4,0.4],lens1:'2470',f1:35,lens2:'70200',f2:100,wideN:6,preset0:'morning',tv:1/1000,fd:8,shut:'MECH',
   noFace:'No face. Get ahead of the march at a safe distance, or to the side of the speaker, so you see faces.',
   noSubj:'Fill it with people.',blown:'White signs and the sky are blown out.',
   lensNote:'Body 1 has a 24-70 f/2.8 for working inside the crowd. Body 2 has a 70-200 f/2.8 so you can keep your distance at tense moments.',
@@ -425,7 +425,7 @@ let CUR_ST={};
 function figState(){return null;}
 function measureContact(){}
 const ALL_IDS=[];
-function setWorldTime(t){const ST={};for(const A of ACTS)ST[A.id]=actState(A,t);CUR_ST=ST;
+function setWorldTime(t){t=t>0?t:0;const ST={};for(const A of ACTS)ST[A.id]=actState(A,t);CUR_ST=ST;
   for(const F of FIGS){if(!F.role)continue;const r=F.role(ST,t,F);F.root.visible=r.vis!==false;F.baseY=r.y||0;F.hair=r.hair||0;F.st=r;poseFig(F,r.x,r.z,r.h,r.a,r.ph||t*7,r.e||0,t);}
   for(const A of ACTS)A.vis&&A.vis(ST[A.id],t,ST);SCEN.world&&SCEN.world(ST,t);}
 function drawScoreboard(){SCEN.board&&SCEN.board(simTime);}
@@ -1019,7 +1019,7 @@ function worldRules(){SCEN.rules&&SCEN.rules();}
 // ===== main loop =====
 let lastT=performance.now(),hudT=0,mapT=0,lightT=0;
 function frame(now){
-  const dtR=Math.min(0.05,(now-lastT)/1000);lastT=now;
+  const dtR=Math.max(0,Math.min(0.05,(now-lastT)/1000));lastT=now;
   if(started){if(!env.paused)simTime+=dtR*env.speed;ensurePlays(simTime);
     if(env.flow&&!env.paused)env.hour+=dtR*env.speed/3600;if(env.real){const d=new Date();env.hour=d.getHours()+d.getMinutes()/60;}
     lightT+=dtR;if(lightT>2){lightT=0;applyLight();}

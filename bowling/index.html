@@ -176,7 +176,7 @@ function cutAt(tr,t,anim,h){const s=sampleTrack(tr,t);while(tr.length>1&&tr[tr.l
 // ===== bowling config =====
 const ROOM={X0:-17,X1:13.6,Z0:-5.6,Z1:5.6,H:3.8,floor:'carpet',wall:0x2a2c38,winN:0,winLoss:9,
   LQ:{poor:{n:'Dim or cosmic',ev:4.4},avg:{n:'Typical center',ev:6.0},good:{n:'Bright tournament lighting',ev:6.9},pro:{n:'TV lighting',ev:7.8}}};
-const SCEN={start:[-14.2,-4.9,-Math.PI/2+0.55],lens1:'70200',f1:135,lens2:'2470',f2:35,wideN:4,preset0:'match',
+const SCEN={start:[-14.2,-4.9,3.93],lens1:'70200',f1:135,lens2:'2470',f2:35,wideN:4,preset0:'match',
   noFace:'No face. Shoot the bowler from the side aisle or from behind the settee as they turn back toward the team.',
   noSubj:'Fill it with a bowler, the pins or a reaction.',blown:'The lane and the white pins are blown out.',
   lensNote:'Body 1 has a 70-200 f/2.8 for releases and reactions. Body 2 has a 24-70 for the team on the settee and scene-setters. The 400mm f/2.8 is in the bag for pin action from behind the approach.',
@@ -418,7 +418,7 @@ let CUR_ST={};
 function figState(){return null;}
 function measureContact(){}
 const ALL_IDS=[];
-function setWorldTime(t){const ST={};for(const A of ACTS)ST[A.id]=actState(A,t);CUR_ST=ST;
+function setWorldTime(t){t=t>0?t:0;const ST={};for(const A of ACTS)ST[A.id]=actState(A,t);CUR_ST=ST;
   for(const F of FIGS){if(!F.role)continue;const r=F.role(ST,t,F);F.root.visible=r.vis!==false;F.baseY=r.y||0;F.hair=r.hair||0;F.st=r;poseFig(F,r.x,r.z,r.h,r.a,r.ph||t*7,r.e||0,t);}
   for(const A of ACTS)A.vis&&A.vis(ST[A.id],t,ST);SCEN.world&&SCEN.world(ST,t);}
 function drawScoreboard(){SCEN.board&&SCEN.board(simTime);}
@@ -1083,7 +1083,7 @@ function worldRules(){SCEN.rules&&SCEN.rules();}
 // ===== main loop =====
 let lastT=performance.now(),hudT=0,mapT=0,lightT=0;
 function frame(now){
-  const dtR=Math.min(0.05,(now-lastT)/1000);lastT=now;
+  const dtR=Math.max(0,Math.min(0.05,(now-lastT)/1000));lastT=now;
   if(started){if(!env.paused)simTime+=dtR*env.speed;ensurePlays(simTime);
     if(env.flow&&!env.paused)env.hour+=dtR*env.speed/3600;if(env.real){const d=new Date();env.hour=d.getHours()+d.getMinutes()/60;}
     lightT+=dtR;if(lightT>2){lightT=0;applyLight();}

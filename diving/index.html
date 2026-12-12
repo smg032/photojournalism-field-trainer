@@ -554,7 +554,7 @@ function figState(F,t){const S=slotAt(t);
   if(F.kind==='bench'){const hot=S&&t>S.tCard&&t<S.tCard+3&&S.dv.team===F.team&&S.award>S.D[2]*19;return[F.bx,11.35,Math.PI,hot?'celebrate':(S&&t>S.tE&&t<S.tE+2.5&&S.dv.team===F.team?'clap':'idle'),0,0];}
   if(F.kind==='coach'){const live=S&&S.dv.team===F.team&&t>S.tE+2.4&&t<S.tE+7;return[F.team?14.7:13.6,F.team?8.9:9.6,F.team?Math.PI+0.7:Math.PI+0.3,live?'clap':'idle',0,0];}
   return null;}
-function setWorldTime(t){const m=meetAt(t),S=slotAt(t);let si=0;
+function setWorldTime(t){t=t>0?t:0;const m=meetAt(t),S=slotAt(t);let si=0;
   for(let i=0;i<12;i++){const F=BYID[`D${i}`],dv=m.divers[i];const s=diverState(m,dv,t);F.root.visible=s.vis;F.dv=s;F.baseY=s.y;poseFig(F,s.x,s.z,s.h,s.a,s.ph||0,s.e||0,t);F.swim=s;}
   const dip=boardDip(t);BOARDS.forEach(B=>B.g.rotation.z=B.comp?dip/2.7:0);
   if(S&&t>=S.tE&&t<S.tE+1.4){const te=t-S.tE,xE=TIPX+0.15-S.vx*S.Tf,bad=1-S.q,n=S.q>0.82?4:6+Math.round(bad*8);const rr=mkRng(S.k*7+3);
@@ -1112,7 +1112,7 @@ function worldRules(){const S=slotAt(simTime);
 // ===== main loop =====
 let lastT=performance.now(),hudT=0,mapT=0,lightT=0;
 function frame(now){
-  const dtR=Math.min(0.05,(now-lastT)/1000);lastT=now;
+  const dtR=Math.max(0,Math.min(0.05,(now-lastT)/1000));lastT=now;
   if(started){if(!env.paused)simTime+=dtR*env.speed;ensurePlays(simTime);
     if(env.flow&&!env.paused)env.hour+=dtR*env.speed/3600;if(env.real){const d=new Date();env.hour=d.getHours()+d.getMinutes()/60;}
     lightT+=dtR;if(lightT>2){lightT=0;applyLight();}

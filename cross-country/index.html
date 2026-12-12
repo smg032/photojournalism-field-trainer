@@ -547,7 +547,7 @@ function figState(F,t){const R=raceAt(t),rt=t-R.tg;
     return[pv.x,pv.z,Math.atan2(pv.cx-pv.x,pv.cz-pv.z),near(pv),0,0];}
   if(F.kind==='official'){if(F.mx!==undefined)return[F.mx,F.mz,F.mh,'idle',0,0];const nx=-FIN.tz,nz=FIN.tx,w=CW/2+1.3+F.oi*0.2;const x=FIN.x+nx*w*F.sd+FIN.tx*(F.oi===2?CHUTE_L*0.6:0.5),z=FIN.z+nz*w*F.sd+FIN.tz*(F.oi===2?CHUTE_L*0.6:0.5);return[F.oi===2?FIN.x+FIN.tx*CHUTE_L*0.6+nx*2.1:x,F.oi===2?FIN.z+FIN.tz*CHUTE_L*0.6+nz*2.1:z,Math.atan2(-nx*F.sd,-nz*F.sd),nearRunner(R,FIN.x,FIN.z,t,8)?'point':'idle',0,0];}
   return null;}
-function setWorldTime(t){const R=raceAt(t),rt=t-R.tg;
+function setWorldTime(t){t=t>0?t:0;const R=raceAt(t),rt=t-R.tg;
   for(let i=0;i<NR;i++){const F=BYID[`R${i}`],s=runnerState(R,i,t);F.root.visible=s.vis;F.baseY=terrainY(s.x,s.z);poseFig(F,s.x,s.z,s.h,s.a,s.ph||0,s.e||0,t);F.swim=s;F.eff=s.e||0;}
   const ST=BYID.STARTER;ST.baseY=1.0;poseFig(ST,-171,-21,-0.25,rt>-6&&rt<0.6?'gun':'idle',0,0,t);
   const pf=PUFFS[0];if(rt>0&&rt<2.5){const u=rt/2.5;pf.visible=true;pf.position.set(-171.3,3.1+u*1.4,-21.2);pf.scale.setScalar(0.4+u*2.6);pf.material.opacity=0.85*(1-u);}else pf.visible=false;
@@ -935,7 +935,7 @@ let menuTab='camera';
 const PRESETS={early:{n:'Saturday invitational, 8:30 AM',d:'Low sun, dew, long shadows across the start',hour:8.5,weather:'clear',lights:false,lq:'avg',lt:'LED'},
   mid:{n:'Midday race',d:'Hard overhead light, cap shadows on faces',hour:12,weather:'clear',lights:false,lq:'avg',lt:'LED'},
   aft:{n:'After-school dual meet',d:'4:00 PM side light, partly cloudy',hour:16,weather:'partly',lights:false,lq:'avg',lt:'LED'},
-  golden:{n:'Late-season golden hour',d:'Sun low behind the runners',hour:17.2,weather:'clear',lights:false,lq:'avg',lt:'LED'},
+  golden:{n:'Late-season golden hour',d:'Sun low behind the runners',hour:16.4,weather:'clear',lights:false,lq:'avg',lt:'LED'},
   grey:{n:'Grey October',d:'Flat overcast, soft faces',hour:10.5,weather:'overcast',lights:false,lq:'avg',lt:'LED'},
   fog:{n:'Morning fog',d:'Fog over the fields at the gun',hour:7.8,weather:'fog',lights:false,lq:'avg',lt:'LED'},
   rain:{n:'Mud race',d:'Steady rain, the course goes to mud',hour:11,weather:'rain',lights:false,lq:'avg',lt:'LED'},
@@ -1104,7 +1104,7 @@ function worldRules(){const R=raceAt(simTime),rt=simTime-R.tg;
 // ===== main loop =====
 let lastT=performance.now(),hudT=0,mapT=0,lightT=0;
 function frame(now){
-  const dtR=Math.min(0.05,(now-lastT)/1000);lastT=now;
+  const dtR=Math.max(0,Math.min(0.05,(now-lastT)/1000));lastT=now;
   if(started){if(!env.paused)simTime+=dtR*env.speed;ensurePlays(simTime);
     if(env.flow&&!env.paused)env.hour+=dtR*env.speed/3600;if(env.real){const d=new Date();env.hour=d.getHours()+d.getMinutes()/60;}
     lightT+=dtR;if(lightT>2){lightT=0;applyLight();}

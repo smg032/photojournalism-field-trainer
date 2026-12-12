@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Photojournalism Field Trainer — shared field kit
+   Photojournalism Field Trainer — shared field kit · version 2.1.0 (December 2026)
    Loaded by the hub (shared/fieldkit.js) and by every trainer (../shared/fieldkit.js),
    before the trainer's own script. It is a classic script, not an ES module, so window.PJT
    exists before each trainer's block-scoped main script runs and calls its hooks.
@@ -16,7 +16,7 @@
 (function () {
 'use strict';
 if (window.PJT) return;
-const PJT = window.PJT = { version: '2.0.0' };
+const PJT = window.PJT = { version: '2.1.0' };
 
 /* ---------------------------------- Util ---------------------------------- */
 const U = {
@@ -941,6 +941,8 @@ body.ovon.bar #pjt-last{bottom:196px}
 .pjt-start .row>span{font:600 15px "Barlow Condensed",sans-serif;color:#a2a29d}
 .pjt-brief{margin-top:10px;padding:10px 12px;border-left:3px solid #d7262e;background:#111113}
 .pjt-brief b{font:700 18px "Barlow Condensed",sans-serif}
+.pjt-fsoffer{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap;cursor:pointer}
+.pjt-fsoffer .pri{min-height:64px;padding:0 30px;font-size:26px}
 .pjt-fsgo{margin:20px 0 8px 10px;min-height:52px;vertical-align:top;font-size:19px}
 .pjt-msg{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:40;background:#141416;border:1px solid #444;border-left:3px solid #d7262e;padding:8px 14px;border-radius:3px;font:600 15px "Barlow Condensed",sans-serif;color:#f2f2f0;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw}
 .pjt-sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.82);display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:4vh 12px}
@@ -1019,12 +1021,40 @@ const FS = {
     } catch (e) { /* fall through to a new tab */ }
     this.newTab();
   },
+  // Blocked inside an embed: open the trainer in its own window sized to the screen, flagged so it
+  // offers one click to fill the screen (browsers only allow full screen after a click).
   newTab() {
     if (!this.embedded()) { UI.msg('This browser can’t go full screen here. Try F11 (Windows, Chromebook: the full-screen key) or Control-Command-F (Mac).', 5000); return; }
+    const base = location.href.split('#')[0], url = base + (base.includes('?') ? '&' : '?') + 'fs=1';
+    let w = null;
+    try {
+      const sw = screen.availWidth || 1280, sh = screen.availHeight || 800;
+      w = window.open(url, 'pjt-trainer', `popup=yes,left=0,top=0,width=${sw},height=${sh}`);
+    } catch (e) { w = null; }
+    if (w) { try { w.focus(); } catch (e) { /* ignore */ } UI.msg('Opened in its own window. Click inside it to fill the screen.', 4500); return; }
     const a = document.createElement('a');
-    a.href = location.href.split('#')[0]; a.target = '_blank'; a.rel = 'noopener';
+    a.href = url; a.target = '_blank'; a.rel = 'noopener';
     document.body.appendChild(a); a.click(); a.remove();
-    UI.msg('Opened in its own tab. Press Full screen there. If no tab opened, use the full-screen button on your class site.', 5500);
+    UI.msg('Opened in its own tab. Press Full screen there. If nothing opened, use the full-screen button on your class site.', 5500);
+  },
+  // In the window opened above: one big click target that goes full screen.
+  offer() {
+    let q; try { q = new URLSearchParams(location.search); } catch (e) { return; }
+    if (q.get('fs') !== '1' || this.embedded()) return;
+    try { q.delete('fs'); const rest = q.toString(); history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash); } catch (e) { /* ignore */ }
+    if (!this.enabled() || this.el()) return;
+    UI.inject();
+    const o = U.h('<div class="pjt pjt-fsoffer" role="dialog" aria-label="Full screen"><button type="button" class="pjt-btn pri" data-go="1">⛶ Click to fill the screen</button><button type="button" class="pjt-btn" data-no="1">Not now</button></div>');
+    document.body.appendChild(o);
+    o.addEventListener('click', e => {
+      e.stopPropagation();
+      if (e.target.closest('[data-go]') || !e.target.closest('button')) {
+        const hint = () => UI.msg('Your browser said no to full screen here. Press F11 (Windows, Chromebook: the full-screen key) or Control-Command-F (Mac).', 5500);
+        try { const d = document.documentElement, r = (d.requestFullscreen || d.webkitRequestFullscreen).call(d); if (r && typeof r.catch === 'function') r.catch(hint); } catch (er) { hint(); }
+      }
+      o.remove();
+    }, true);
+    o.addEventListener('mousedown', e => e.stopPropagation(), true);
   },
   sync() { document.querySelectorAll('[data-pjt-fs]').forEach(b => { b.firstChild ? (b.firstChild.nodeValue = this.label() + (b.dataset.pjtFs === 'kbd' ? ' ' : '')) : (b.textContent = this.label()); }); },
   init() {
@@ -1033,6 +1063,7 @@ const FS = {
     document.addEventListener('mousedown', e => { if (e.target.closest && e.target.closest('[data-pjt-fs]')) e.stopPropagation(); }, true);
     document.addEventListener('fullscreenchange', () => this.sync());
     document.addEventListener('webkitfullscreenchange', () => this.sync());
+    this.offer();
   },
   button(cls, extra) { return `<button type="button" class="${cls || ''}" data-pjt-fs="${extra || ''}" aria-label="Full screen">${this.label()}</button>`; },
 };
@@ -1070,6 +1101,7 @@ const Gallery = {
     if (tab) this.st.tab = tab;
     this.el.classList.add('open');
     this.render();
+    try { Starter.tick('review'); } catch (e) { /* ignore */ }
   },
   close() { if (!this.el) return; this.closeView(); this.el.classList.remove('open'); UI.revokeAll(); },
   photos() {
@@ -1520,6 +1552,155 @@ const Hud = {
 };
 
 
+/* ------------------------- Friendlier trainer screens ------------------------ */
+// Layout fixes for the trainer's own overlay (no trainer code changes): camera-strip labels
+// that were clipped, a control bar wider than the screen, a Go button below the fold, and
+// a first-run "Getting started" checklist.
+const FRIENDLY_CSS = `
+html body #camstrip .c{flex:none;position:relative;height:36px;padding:10px 6px 0}
+html body #camstrip .c small{position:absolute;left:0;right:0;top:3px;margin:0;text-align:center;font-size:9.5px;line-height:1;letter-spacing:.08em}
+html body #ctlbar{gap:3px;padding:0 6px;scroll-behavior:smooth}
+html body #ctlbar button,html body #ctlbar a{padding:0 7px}
+.pjt-sc{position:fixed;bottom:6px;z-index:21;width:34px;height:32px;display:none;align-items:center;justify-content:center;border:1px solid #3a3a3d;border-radius:3px;background:#1d1d20;color:#f2f2f0;font:700 20px/1 "Barlow Condensed",sans-serif;cursor:pointer;box-shadow:0 0 14px 10px rgba(6,6,7,.95)}
+.pjt-sc:hover,.pjt-sc:focus-visible{border-color:#d7262e;outline:none}
+.pjt-sc.l{left:4px}.pjt-sc.r{right:4px}.pjt-sc.on{display:flex}
+.pjt-gobar{position:sticky;bottom:0;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:14px 0 0;padding:12px 0 12px;background:linear-gradient(to top,rgba(0,0,0,.96) 78%,rgba(0,0,0,0))}
+.pjt-gobar #go,.pjt-gobar .pjt-fsgo{margin:0}
+.pjt-gobar .pjt-gohint{flex:1 1 15ch;min-width:15ch;max-width:30ch;color:#bdbdb8;font:500 13.5px/1.3 Barlow,sans-serif}
+#pjt-starter{position:fixed;left:12px;z-index:19;width:min(290px,calc(100vw - 24px));box-sizing:border-box;text-align:left;background:rgba(8,8,9,.9);border:1px solid #333;border-left:3px solid #d7262e;border-radius:3px;padding:8px 10px 9px 12px;color:#f2f2f0;font:500 14px/1.3 Barlow,sans-serif}
+#pjt-starter .hd{display:flex;align-items:center;justify-content:space-between;font:700 16px "Barlow Condensed",sans-serif;letter-spacing:.02em;margin-bottom:4px}
+#pjt-starter .x{background:none;border:0;color:#a2a29d;font:600 13px "Barlow Condensed",sans-serif;cursor:pointer;padding:2px 4px;min-height:0;width:auto;white-space:nowrap}
+#pjt-starter .x:hover,#pjt-starter .x:focus-visible{color:#fff;outline:none}
+#pjt-starter ol{list-style:none;margin:0;padding:0}
+#pjt-starter li{display:flex;align-items:flex-start;gap:8px;padding:3px 0;margin:0;color:#d8d8d3}
+#pjt-starter li>i{flex:none;box-sizing:border-box;width:13px;height:13px;margin-top:3px;border:1.5px solid #77777a;border-radius:2px;font:700 11px/10px Barlow,sans-serif;font-style:normal;text-align:center}
+#pjt-starter li>span{flex:1;min-width:0}
+#pjt-starter li.ok{color:#8a8a86}
+#pjt-starter li.ok>i{border-color:#3fae5a;background:#3fae5a;color:#08130a}
+#pjt-starter li.now{color:#fff}
+#pjt-starter li.now>i{border-color:#ffd24a}
+#pjt-starter kbd{display:inline;font:600 12px "Barlow Condensed",sans-serif;background:#26262a;border:1px solid #444;border-bottom-width:2px;border-radius:3px;padding:0 4px;margin:0 1px;white-space:nowrap;color:#f2f2f0}
+#pjt-starter .done{color:#cfe9d3}
+`;
+
+const ControlBar = {
+  bar: null, l: null, r: null,
+  init() {
+    const bar = document.getElementById('ctlbar'); if (!bar || this.bar) return;
+    this.bar = bar;
+    const mk = (cls, label, dir) => {
+      const b = U.h(`<button type="button" class="pjt-sc ${cls}" aria-label="${label}" title="${label}">${dir < 0 ? '‹' : '›'}</button>`);
+      b.addEventListener('mousedown', e => e.stopPropagation());
+      b.addEventListener('click', e => { e.stopPropagation(); bar.scrollBy({ left: dir * Math.max(160, bar.clientWidth * 0.6), behavior: 'smooth' }); });
+      document.body.appendChild(b); return b;
+    };
+    this.l = mk('l', 'Show earlier controls', -1); this.r = mk('r', 'Show more controls', 1);
+    // A mouse wheel over the bar scrolls it sideways instead of zooming the lens.
+    bar.addEventListener('wheel', e => {
+      if (bar.scrollWidth <= bar.clientWidth + 2) return;
+      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      bar.scrollLeft += d; e.preventDefault(); e.stopPropagation();
+    }, { passive: false });
+    bar.addEventListener('scroll', () => this.update(), { passive: true });
+    window.addEventListener('resize', () => this.update());
+    setInterval(() => this.update(), 700);
+    this.update();
+  },
+  update() {
+    const bar = this.bar; if (!bar) return;
+    const shown = getComputedStyle(bar).display !== 'none' && bar.getBoundingClientRect().height > 0;
+    const over = shown && bar.scrollWidth > bar.clientWidth + 2, max = bar.scrollWidth - bar.clientWidth;
+    this.l.classList.toggle('on', over && bar.scrollLeft > 2);
+    this.r.classList.toggle('on', over && bar.scrollLeft < max - 2);
+  },
+};
+
+const GoBar = {
+  init() {
+    const go = document.getElementById('go'); if (!go || go.closest('.pjt-gobar')) return;
+    const bar = U.h('<div class="pjt-gobar"></div>');
+    go.parentNode.insertBefore(bar, go);
+    const fs = go.nextElementSibling && go.nextElementSibling.matches('.pjt-fsgo') ? go.nextElementSibling : null;
+    bar.appendChild(go); if (fs) bar.appendChild(fs);
+    if (!Starter.isTouch()) bar.appendChild(U.h('<span class="pjt-gohint">Then click the view to look around. A checklist walks you through the basics.</span>'));
+  },
+};
+
+// First-run checklist: five basics, ticked off as the student actually does them.
+const STEPS = [
+  ['look', 'Look around: click the view, then move the mouse'],
+  ['move', 'Walk: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, hold <kbd>Shift</kbd> to jog'],
+  ['raise', 'Raise the camera: <kbd>R</kbd> or right-click'],
+  ['shoot', 'Take a photo: <kbd>Space</kbd> or left-click'],
+  ['review', 'See your photos and feedback: <kbd>P</kbd>'],
+];
+const STARTER_KEY = 'pjt-starter-v1';
+const Starter = {
+  el: null, st: null, look: 0, live: false,
+  isTouch() { return !!(document.body && document.body.classList.contains('touch')) || (window.matchMedia && matchMedia('(hover:none) and (pointer:coarse)').matches); },
+  load() { if (this.st) return this.st; try { this.st = JSON.parse(localStorage.getItem(STARTER_KEY)) || {}; } catch (e) { this.st = {}; } this.st.done = this.st.done || {}; return this.st; },
+  save() { try { localStorage.setItem(STARTER_KEY, JSON.stringify(this.st)); } catch (e) { /* private mode */ } },
+  finished() { const s = this.load(); return s.closed || STEPS.every(([k]) => s.done[k]); },
+  begin() {
+    if (this.live || this.isTouch() || this.finished()) return;
+    this.live = true;
+    UI.inject();
+    this.el = U.h('<div id="pjt-starter" role="region" aria-label="Getting started"></div>');
+    this.el.addEventListener('mousedown', e => e.stopPropagation());
+    this.el.addEventListener('click', e => {
+      e.stopPropagation();
+      if (e.target.closest('.x')) { this.load().closed = true; this.save(); this.hide(); }
+    });
+    document.body.appendChild(this.el);
+    // Capture-phase listeners see the keys before the trainer handles them.
+    window.addEventListener('keydown', e => {
+      if (!this.live || Gallery.isOpen() || e.target.closest && e.target.closest('input,textarea,select')) return;
+      const c = e.code;
+      if (/^Key[WASD]$|^Arrow(Up|Down|Left|Right)$/.test(c)) this.tick('move');
+      else if (c === 'KeyR') this.tick('raise');
+      else if (c === 'KeyP') this.tick('review');
+    }, true);
+    window.addEventListener('mousedown', e => { if (this.live && e.button === 2 && e.target.tagName === 'CANVAS') this.tick('raise'); }, true);
+    window.addEventListener('mousemove', e => {
+      if (!this.live || this.load().done.look) return;
+      const locked = !!document.pointerLockElement, drag = e.buttons && e.target.tagName === 'CANVAS';
+      if (!locked && !drag) return;
+      this.look += Math.abs(e.movementX || 0) + Math.abs(e.movementY || 0);
+      if (this.look > 240) this.tick('look');
+    }, true);
+    this.render(); this.place();
+    this.placeT = setInterval(() => this.place(), 1000);
+  },
+  tick(k) {
+    const s = this.load(); if (!this.live || s.done[k]) return;
+    s.done[k] = new Date().toISOString(); this.save(); this.render();
+    if (STEPS.every(([q]) => s.done[q])) setTimeout(() => this.hide(), 4500);
+  },
+  render() {
+    if (!this.el) return;
+    const s = this.load(), next = STEPS.find(([k]) => !s.done[k]);
+    const all = !next;
+    this.el.innerHTML = `<div class="hd"><span>Getting started</span><button type="button" class="x" aria-label="Hide the getting-started checklist">Hide ✕</button></div>
+<ol>${STEPS.map(([k, t]) => `<li class="${s.done[k] ? 'ok' : next && next[0] === k ? 'now' : ''}"><i aria-hidden="true">${s.done[k] ? '✓' : ''}</i><span>${t}</span></li>`).join('')}</ol>${all ? '<div class="done">You’re set. Press <kbd>H</kbd> any time for every control.</div>' : ''}`;
+  },
+  place() {
+    if (!this.el) return;
+    let y = 150;
+    for (const id of ['top', 'pjt-hud']) { const e = document.getElementById(id); if (e) { const r = e.getBoundingClientRect(); if (r.height && r.bottom < innerHeight * 0.5) y = Math.max(y, r.bottom + 10); } }
+    this.el.style.top = Math.round(y) + 'px';
+  },
+  hide() { this.live = false; clearInterval(this.placeT); if (this.el) { this.el.remove(); this.el = null; } },
+};
+
+const Friendly = {
+  init() {
+    if (!document.getElementById('pjt-friendly-css')) { const st = document.createElement('style'); st.id = 'pjt-friendly-css'; st.textContent = FRIENDLY_CSS; document.head.appendChild(st); }
+    try { ControlBar.init(); } catch (e) { console.warn('PJT controls', e); }
+    try { GoBar.init(); } catch (e) { console.warn('PJT go', e); }
+  },
+};
+
+
 /* --------------------------- Trainer integration --------------------------- */
 function trainerId() {
   const parts = location.pathname.split('/').filter(Boolean);
@@ -1541,6 +1722,7 @@ const Trainer = {
     UI.inject();
     Gallery.build();
     StartPanel.mount([]);
+    Friendly.init();
     // Full-screen buttons in the control bar and the side buttons.
     FS.init();
     try {
@@ -1581,6 +1763,7 @@ const Trainer = {
     this.restrictLens();
     this.saveSess(true);
     Hud.mount(); Hud.update();
+    try { Starter.begin(); } catch (e) { /* ignore */ }
     if (mode === 'guided') { const cur = Drills.list(this.id)[(this.sess.drills || {}).idx || 0]; if (cur) setTimeout(() => this.say(`Drill: ${cur.n}. Tap the banner at the top for the lesson.`, 4200), 4300); }
     if (mode === 'assignment') setTimeout(() => this.say(`Assignment: ${this.brief.slug}. ${this.sess.cfg.submit} frames, captioned. Tap the banner at the top for the brief.`, 4500), 4300);
   },
@@ -1679,6 +1862,7 @@ const Trainer = {
     }
     await DB.put('photos', p);
     this.checkDrill(p);
+    try { Starter.tick('shoot'); } catch (e) { /* ignore */ }
     this.saveSess();
     try { const got = Achieve.check(this.photos, [], [p]); for (const k of got) this.say('Achievement: ' + ACH.find(a => a[0] === k)[1], 3200); } catch (er) { /* ignore */ }
     Hud.update();
@@ -1911,7 +2095,7 @@ ${row('Passing score', `<input class="pjt-in" type="number" min="0" max="100" da
   },
 };
 PJT.hub = () => Hub.init().catch(e => console.warn('PJT hub', e));
-PJT._internal = { U, Ledger, Scoring, Coverage, Captions, Assign, Notebook, Skills, Achieve, Drills, Geo, Trainer, Gallery, StartPanel, Hud, Exporter, Settings, DB, COVER, briefFor, freezeTip, normHud, tagType, cleanCfg };
+PJT._internal = { U, Ledger, Scoring, Coverage, Captions, Assign, Notebook, Skills, Achieve, Drills, Geo, Trainer, Gallery, StartPanel, Hud, Starter, ControlBar, Exporter, Settings, DB, COVER, briefFor, freezeTip, normHud, tagType, cleanCfg };
 
 
 })();

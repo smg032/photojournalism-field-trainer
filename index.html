@@ -8,7 +8,7 @@
 body{margin:0;background:#0b0b0c;color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif}
 header{padding:28px clamp(16px,4vw,48px) 8px;border-bottom:1px solid var(--line)}
 h1{margin:0;font:700 clamp(30px,5vw,46px)/1 "Barlow Condensed",sans-serif;letter-spacing:.01em}h1 em{font-style:normal;color:var(--red)}
-.lead{max-width:760px;color:var(--dim);margin:10px 0 16px}
+.lead{max-width:760px;color:var(--dim);margin:10px 0 16px}.lead.small{font-size:14px;margin:0 0 14px}.how{display:flex;flex-wrap:wrap;gap:8px 26px;list-style:none;counter-reset:s;padding:0;margin:0 0 12px;max-width:1100px}.how li{counter-increment:s;display:flex;gap:9px;align-items:flex-start;max-width:340px;color:var(--dim);line-height:1.35}.how li::before{content:counter(s);flex:none;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font:700 14px/22px "Barlow Condensed",sans-serif;text-align:center}.how b{color:var(--ink)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .chips button{font:600 15px "Barlow Condensed",sans-serif;letter-spacing:.04em;background:#141416;color:var(--ink);border:1px solid var(--line);border-radius:3px;padding:5px 14px;cursor:pointer}
 .chips button.on{border-color:var(--red);background:#1d1012}
@@ -22,7 +22,9 @@ footer{padding:0 clamp(16px,4vw,48px) 32px;color:var(--dim);font-size:13px}
 kbd{font:600 12px "Barlow Condensed",sans-serif;border:1px solid #555;border-radius:3px;padding:0 5px}
 </style></head><body>
 <header><h1>Photojournalism <em>Field Trainer</em></h1>
-<p class="lead">Twenty-five assignments, one camera. Every trainer runs the same Canon EOS R6-style body and scores each frame twice: technical (exposure, focus, motion, framing, white balance) and journalistic (the moment, faces, story, ethics), with notes on what to fix. On each trainer’s start screen, pick free practice, guided drills or a full assignment you shoot, caption and submit. Photos, captions and progress stay in this browser. Every trainer has the camera settings across the top, a control bar along the bottom, and a map you can click to jump; “All trainers” in the control bar brings you back.</p>
+<p class="lead">Twenty-five assignments, one camera. Every trainer uses the same Canon EOS R6-style body and scores each frame twice, technical (exposure, focus, motion, framing) and journalistic (the moment, faces, story, ethics), with notes on what to fix.</p>
+<ol class="how"><li><span><b>Pick a trainer</b> below.</span></li><li><span><b>Choose how to work</b> on its start screen: free practice, guided drills or a graded assignment.</span></li><li><span><b>Shoot, then press P</b> to see feedback on every frame. A short checklist teaches the controls the first time.</span></li></ol>
+<p class="lead small">Photos, captions and progress stay in this browser. “All trainers” in each trainer’s control bar brings you back here.</p>
 <div class="chips" id="chips"><button class="on" data-f="all">All 25</button><button data-f="Sports">Sports · 15</button><button data-f="School life">School life · 8</button><button data-f="News">News · 2</button></div></header>
 <main id="grid">
 <a class="card" data-g="Sports" href="football/index.html"><span class="grp">Sports</span><b>Football</b><span class="bl">Friday night lights: sideline moves, plays, touchdowns.</span><span class="tg">Night lights · sideline etiquette</span></a>

@@ -513,7 +513,7 @@ function figState(F,t){
   if(F.kind==='coach'){const gs=activeGroups(t);let tx=PIN[0]-20,tz=-18;if(gs.length){const g=gs[gs.length-1],q=sampleTrack(g.tracks[g.ids[F.team]],t);tx=q.x-8;tz=q.z-14;}
     const x=clamp(tx+3*Math.sin(t*0.05+F.seed),-200,205),z=clamp(tz,-60,60);return[x,z,Math.atan2(tx+8-x,tz+14-z),'idle',0,0];}
   return null;}
-function setWorldTime(t){
+function setWorldTime(t){t=t>0?t:0;
   for(let s=0;s<SLOTS;s++){const G=slotGroup(s,t);for(let k=0;k<4;k++){const id=`S${s}P${k}`,F=BYID[id],bm=BALLS[s*4+k];
       if(!G){F.root.visible=false;bm.visible=false;continue;}F.root.visible=true;const q=sampleTrack(G.tracks[id],t);poseFig(F,q.x,q.z,q.h,q.a,q.ph,q.e,t);const b=ballPos(G,k,t);bm.visible=b.p[1]>-1;bm.position.set(b.p[0],b.p[1],b.p[2]);}
     const pf=PUFFS[s],be=G&&G.ev.find(e=>e.k==='bunker'&&t>=e.t&&t<e.t+1.4);if(be){const u=(t-be.t)/1.4;pf.visible=true;pf.position.set(be.pos[0],0.4+u*1.2,be.pos[1]);pf.scale.setScalar(0.8+u*3.5);pf.material.opacity=1-u;}else pf.visible=false;}
@@ -1064,7 +1064,7 @@ function worldRules(){const gs=activeGroups(simTime);
 // ===== main loop =====
 let lastT=performance.now(),hudT=0,mapT=0,lightT=0;
 function frame(now){
-  const dtR=Math.min(0.05,(now-lastT)/1000);lastT=now;
+  const dtR=Math.max(0,Math.min(0.05,(now-lastT)/1000));lastT=now;
   if(started){if(!env.paused)simTime+=dtR*env.speed;ensurePlays(simTime);
     if(env.flow&&!env.paused)env.hour+=dtR*env.speed/3600;if(env.real){const d=new Date();env.hour=d.getHours()+d.getMinutes()/60;}
     lightT+=dtR;if(lightT>2){lightT=0;applyLight();}

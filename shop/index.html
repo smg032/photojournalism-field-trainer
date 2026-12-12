@@ -418,7 +418,7 @@ let CUR_ST={};
 function figState(){return null;}
 function measureContact(){}
 const ALL_IDS=[];
-function setWorldTime(t){const ST={};for(const A of ACTS)ST[A.id]=actState(A,t);CUR_ST=ST;
+function setWorldTime(t){t=t>0?t:0;const ST={};for(const A of ACTS)ST[A.id]=actState(A,t);CUR_ST=ST;
   for(const F of FIGS){if(!F.role)continue;const r=F.role(ST,t,F);F.root.visible=r.vis!==false;F.baseY=r.y||0;F.hair=r.hair||0;F.st=r;poseFig(F,r.x,r.z,r.h,r.a,r.ph||t*7,r.e||0,t);}
   for(const A of ACTS)A.vis&&A.vis(ST[A.id],t,ST);SCEN.world&&SCEN.world(ST,t);}
 function drawScoreboard(){SCEN.board&&SCEN.board(simTime);}
@@ -479,7 +479,7 @@ function stuRole(F){return(ST,t)=>{const st=ST[F.act],[x,z,h]=F.home,s0=F.slot==
     case'easel':a=n==='paint'?'paintb':n==='mix'?'write':'chin';break;}return{x,z,h,a,y};};}
 STU.forEach(F=>F.role=stuRole(F));
 const TR=[[-3,1.5],[ST_POS.grind[0]+1,-3.2],[ST_POS.lathe[0]-0.5,-3.3],[ST_POS.saw[0]+1.2,1.6],[ST_POS.wheel[0]-0.6,2.6],[ST_POS.easel[0]+1.6,3.1],[-4.5,-1.5],[-3,1.5]];
-BYID.T.role=(ST,t)=>{const P=96,tt=t%P,seg=P/(TR.length-1),k=Math.min(TR.length-2,Math.floor(tt/seg)),u=(tt-k*seg)/seg,a=TR[k],b=TR[k+1],mv=clamp(u/0.3,0,1),x=lerp(a[0],b[0],mv),z=lerp(a[1],b[1],mv);if(mv<1)return{x,z,h:faceTo(a[0],a[1],b[0],b[1]),a:'walk',ph:t*6};return{x,z,h:faceTo(x,z,b[0]+(k%2?1:-1),b[1]+(k%2?-1:1)),a:u>0.6?'talk':'point'};};
+BYID.T.role=(ST,t)=>{const P=96,tt=((t%P)+P)%P,seg=P/(TR.length-1),k=Math.min(TR.length-2,Math.floor(tt/seg)),u=(tt-k*seg)/seg,a=TR[k],b=TR[k+1],mv=clamp(u/0.3,0,1),x=lerp(a[0],b[0],mv),z=lerp(a[1],b[1],mv);if(mv<1)return{x,z,h:faceTo(a[0],a[1],b[0],b[1]),a:'walk',ph:t*6};return{x,z,h:faceTo(x,z,b[0]+(k%2?1:-1),b[1]+(k%2?-1:1)),a:u>0.6?'talk':'point'};};
 // hooks
 SCEN.SHOTLIST=[['sparks','Grinder sparks lighting a face'],['weld','Welder in the arc glow'],['sawdust','Board through the saw, dust flying'],['lathe','Shavings off the lathe'],['clay','Hands in the clay on the wheel'],['paint','Brush on canvas'],['focus','Eyes on the work (face visible)'],['teacher','Teacher showing a technique'],['detail','Tight detail of hands and tools'],['high','Overhead angle'],['wide','Scene-setter (≤35mm)']];
 SCEN.nameOf=F=>!F?'—':F.name||'someone';
@@ -1012,7 +1012,7 @@ function worldRules(){SCEN.rules&&SCEN.rules();}
 // ===== main loop =====
 let lastT=performance.now(),hudT=0,mapT=0,lightT=0;
 function frame(now){
-  const dtR=Math.min(0.05,(now-lastT)/1000);lastT=now;
+  const dtR=Math.max(0,Math.min(0.05,(now-lastT)/1000));lastT=now;
   if(started){if(!env.paused)simTime+=dtR*env.speed;ensurePlays(simTime);
     if(env.flow&&!env.paused)env.hour+=dtR*env.speed/3600;if(env.real){const d=new Date();env.hour=d.getHours()+d.getMinutes()/60;}
     lightT+=dtR;if(lightT>2){lightT=0;applyLight();}

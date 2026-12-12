@@ -177,7 +177,7 @@ function cutAt(tr,t,anim,h){const s=sampleTrack(tr,t);while(tr.length>1&&tr[tr.l
 const ROOM={X0:-13,X1:13,Z0:-10,Z1:10,H:7,floor:'tile',wall:0x22222c,winN:0,winLoss:9,
   LQ:{poor:{n:'Dance lighting only',ev:2.4},avg:{n:'Some house lights up',ev:3.8},good:{n:'Lights half up',ev:5.0},pro:{n:'Lights up (end of night)',ev:6.4}},
   paintFloor:(g,X,Z,ppm)=>{g.fillStyle='#8a6a48';g.fillRect(0,0,4000,4000);for(let y=0;y<2000;y+=Math.round(0.06*ppm)){g.fillStyle=`rgba(40,25,10,${0.06+Math.random()*0.06})`;g.fillRect(0,y,4000,1);}}};
-const SCEN={start:[7.5,6.8,Math.PI+0.9],lens1:'2470',f1:28,lens2:'70200',f2:85,wideN:6,preset0:'dance',tv:1/160,fd:4,shut:'ELEC',
+const SCEN={start:[7.5,6.8,0.4],lens1:'2470',f1:28,lens2:'70200',f2:85,wideN:6,preset0:'dance',tv:1/160,fd:4,shut:'ELEC',
   noFace:'No face. At a dance, people turn toward each other: work the edge of a circle so you look in at faces.',
   noSubj:'Fill it with people.',blown:'Faces in the white booth light are blown out.',
   lensNote:'Body 1 has a 24-70 f/2.8 for the floor. Body 2 has a 70-200 f/2.8 for the court and the stage. The 50mm f/1.8 and 85mm f/1.2 in the bag are made for dances. Colored light fools white balance: try a fixed Kelvin.',
@@ -426,7 +426,7 @@ let CUR_ST={};
 function figState(){return null;}
 function measureContact(){}
 const ALL_IDS=[];
-function setWorldTime(t){const ST={};for(const A of ACTS)ST[A.id]=actState(A,t);CUR_ST=ST;
+function setWorldTime(t){t=t>0?t:0;const ST={};for(const A of ACTS)ST[A.id]=actState(A,t);CUR_ST=ST;
   for(const F of FIGS){if(!F.role)continue;const r=F.role(ST,t,F);F.root.visible=r.vis!==false;F.baseY=r.y||0;F.hair=r.hair||0;F.st=r;poseFig(F,r.x,r.z,r.h,r.a,r.ph||t*7,r.e||0,t);}
   for(const A of ACTS)A.vis&&A.vis(ST[A.id],t,ST);SCEN.world&&SCEN.world(ST,t);}
 function drawScoreboard(){SCEN.board&&SCEN.board(simTime);}
@@ -1009,7 +1009,7 @@ function worldRules(){SCEN.rules&&SCEN.rules();}
 // ===== main loop =====
 let lastT=performance.now(),hudT=0,mapT=0,lightT=0;
 function frame(now){
-  const dtR=Math.min(0.05,(now-lastT)/1000);lastT=now;
+  const dtR=Math.max(0,Math.min(0.05,(now-lastT)/1000));lastT=now;
   if(started){if(!env.paused)simTime+=dtR*env.speed;ensurePlays(simTime);
     if(env.flow&&!env.paused)env.hour+=dtR*env.speed/3600;if(env.real){const d=new Date();env.hour=d.getHours()+d.getMinutes()/60;}
     lightT+=dtR;if(lightT>2){lightT=0;applyLight();}

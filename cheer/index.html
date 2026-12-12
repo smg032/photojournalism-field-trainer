@@ -180,7 +180,7 @@ const ROOM={X0:-13,X1:13,Z0:-12,Z1:11,H:8,floor:'tile',wall:0xd7cdb6,winN:0,winL
   paintFloor:(g,X,Z,ppm)=>{g.fillStyle='#c99a5e';g.fillRect(0,0,4000,4000);for(let y=0;y<2000;y+=Math.round(0.06*ppm)){g.fillStyle=`rgba(110,70,30,${0.05+Math.random()*0.06})`;g.fillRect(0,y,4000,1);}
     g.fillStyle='#f4f4f0';g.fillRect(X(-MATX-0.3),Z(-MATZ-0.3),(2*MATX+0.6)*ppm,(2*MATZ+0.6)*ppm);g.fillStyle='#1f4fb3';g.fillRect(X(-MATX),Z(-MATZ),2*MATX*ppm,2*MATZ*ppm);
     g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=2;for(let x=-MATX;x<=MATX;x+=1.83){g.beginPath();g.moveTo(X(x),Z(-MATZ));g.lineTo(X(x),Z(MATZ));g.stroke();}}};
-const SCEN={start:[-8.6,7.2,Math.PI*0.78],lens1:'70200',f1:100,lens2:'2470',f2:35,wideN:6,preset0:'regional',tv:1/800,fd:9,shut:'ELEC',
+const SCEN={start:[-8.6,7.2,5.6],lens1:'70200',f1:100,lens2:'2470',f2:35,wideN:6,preset0:'regional',tv:1/800,fd:9,shut:'ELEC',
   noFace:'No face. Cheer is performed toward the judges: shoot from the judges’ side corners, not from behind the team.',
   noSubj:'Fill it with a cheerleader.',blown:'White uniforms and bows are blown out.',
   lensNote:'Body 1 has a 70-200 f/2.8 for stunts and faces. Body 2 has a 24-70 for the full pyramid and the team. No flash, ever: press N to check your flash is off.',
@@ -425,7 +425,7 @@ let CUR_ST={};
 function figState(){return null;}
 function measureContact(){}
 const ALL_IDS=[];
-function setWorldTime(t){const ST={};for(const A of ACTS)ST[A.id]=actState(A,t);CUR_ST=ST;
+function setWorldTime(t){t=t>0?t:0;const ST={};for(const A of ACTS)ST[A.id]=actState(A,t);CUR_ST=ST;
   for(const F of FIGS){if(!F.role)continue;const r=F.role(ST,t,F);F.root.visible=r.vis!==false;F.baseY=r.y||0;F.hair=r.hair||0;F.st=r;poseFig(F,r.x,r.z,r.h,r.a,r.ph||t*7,r.e||0,t);}
   for(const A of ACTS)A.vis&&A.vis(ST[A.id],t,ST);SCEN.world&&SCEN.world(ST,t);}
 function drawScoreboard(){SCEN.board&&SCEN.board(simTime);}
@@ -1016,7 +1016,7 @@ function worldRules(){SCEN.rules&&SCEN.rules();}
 // ===== main loop =====
 let lastT=performance.now(),hudT=0,mapT=0,lightT=0;
 function frame(now){
-  const dtR=Math.min(0.05,(now-lastT)/1000);lastT=now;
+  const dtR=Math.max(0,Math.min(0.05,(now-lastT)/1000));lastT=now;
   if(started){if(!env.paused)simTime+=dtR*env.speed;ensurePlays(simTime);
     if(env.flow&&!env.paused)env.hour+=dtR*env.speed/3600;if(env.real){const d=new Date();env.hour=d.getHours()+d.getMinutes()/60;}
     lightT+=dtR;if(lightT>2){lightT=0;applyLight();}
