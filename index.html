@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Photojournalism Field Trainer — 61</title><link rel="stylesheet" href="v61/styles.css"></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Photojournalism Field Trainer — 62</title><link rel="stylesheet" href="v62/styles.css"></head><body>
 <div id="app">
  <section id="opening" class="hidden" role="status"><small>FIELD TRAINER</small><strong id="launchTitle">Opening basketball…</strong><p id="launchNote">If this stays on screen, open the game link in a browser. A file preview may block the controls.</p><button id="retry" class="hidden">Open assignments</button></section>
   <canvas id="stage" aria-label="Interactive three-dimensional photography simulator"></canvas>
@@ -18,8 +18,8 @@
     <div id="zoomStrip" role="group" aria-label="Lens zoom"><button id="zoomOut" aria-label="Zoom out">−</button><label><span id="zoomValue">Zoom</span><input id="zoomRange" type="range" min="0" step="1" aria-label="Zoom focal length"></label><button id="zoomIn" aria-label="Zoom in">+</button></div>
     <nav class="bottombar"><button id="allBtn">◂ All trainers</button><button id="raiseBtn">R · Raise camera</button><button id="shootBtn" class="primary">● Capture</button><button id="photosBtn">P · Photos <span id="photoCount">0</span></button><button id="menuBtn">Q · Settings</button><button id="helpBtn">Desk</button><span class="keys-hint">N desk · H help · E interview</span></nav>
   </div>
-  <div id="home" class="home"><div class="home-inner"><div class="eyebrow">PHOTOJOURNALISM · 61</div><h1>FIELD <em>TRAINER</em></h1>
-<p id="load60" role="status" style="font:600 15px system-ui;color:#ffd28a">Loading the camera and 3D models…</p><section class="featured"><small>FEATURED ASSIGNMENT · 61</small><h2>Basketball</h2><p class="intro">Catch the jumper, the rebound and the reaction.</p><a class="playNow" data-open="basketball" href="?scene=basketball">Start Basketball <span aria-hidden="true">▶</span></a></section>
+  <div id="home" class="home"><div class="home-inner"><div class="eyebrow">PHOTOJOURNALISM · 62</div><h1>FIELD <em>TRAINER</em></h1>
+<p id="load60" role="status" style="font:600 15px system-ui;color:#ffd28a">Loading the camera and 3D models…</p><section class="featured"><small>FEATURED ASSIGNMENT · 62</small><h2>Basketball</h2><p class="intro">Catch the jumper, the rebound and the reaction.</p><a class="playNow" data-open="basketball" href="?scene=basketball">Start Basketball <span aria-hidden="true">▶</span></a></section>
 <h2 class="choose">All assignments</h2><div class="filterbar"><button class="active" data-filter="All">All 25</button><button data-filter="Sports">Sports</button><button data-filter="School life">School life</button><button data-filter="News">News</button></div><div id="trainerGrid" class="trainer-grid"><a href="?scene=football" class="trainer" data-open="football" data-category="Sports" aria-label="Start Football"><span class="kind">Sports · 01</span><strong>Football</strong><p>Friday night lights: sideline moves, plays, touchdowns.</p><span class="startLabel">Start <span aria-hidden="true">→</span></span></a>
 <a href="?scene=soccer" class="trainer" data-open="soccer" data-category="Sports" aria-label="Start Soccer"><span class="kind">Sports · 02</span><strong>Soccer</strong><p>Continuous flow, shots, keeper saves, celebrations.</p><span class="startLabel">Start <span aria-hidden="true">→</span></span></a>
 <a href="?scene=baseball" class="trainer" data-open="baseball" data-category="Sports" aria-label="Start Baseball"><span class="kind">Sports · 03</span><strong>Baseball</strong><p>Pitches, plays at the plate, double plays, homers.</p><span class="startLabel">Start <span aria-hidden="true">→</span></span></a>
@@ -48,12 +48,12 @@
   <div id="modal" class="modal hidden" aria-hidden="true"><div class="modal-card"><div class="modal-top"><div><small id="modalKicker">FIELD TRAINER</small><h2 id="modalTitle">Photos</h2></div><button class="icon-btn" id="modalClose" aria-label="Close dialog">✕</button></div><div id="modalBody"></div></div></div>
   <div id="flash" class="flash"></div>
 </div>
-<script src="v61/05-assetpack.js" defer></script>
-<script src="v61/06-campus.js" defer></script>
-<script src="v61/roster-a.js" defer></script>
-<script src="v61/roster-b.js" defer></script>
-<script src="v61/06-samples.js" defer></script>
-<script src="v61/game-app.js" defer></script><script>
+<script src="v62/05-assetpack.js" defer></script>
+<script src="v62/06-campus.js" defer></script>
+<script src="v62/roster-a.js" defer></script>
+<script src="v62/roster-b.js" defer></script>
+<script src="v62/06-samples.js" defer></script>
+<script src="v62/game-app.js" defer></script><script>
 document.addEventListener('DOMContentLoaded',function(){
  const message=document.getElementById('load60');
  if(typeof campusData==='undefined'||typeof playerData==='undefined'||playerData.models.length!==10||typeof venueData==='undefined'||typeof courtSamples==='undefined'||!window.trainerLoaded){
